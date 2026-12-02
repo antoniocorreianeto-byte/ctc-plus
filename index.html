@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CTC PLUS – MVP</title>
+<style>
+:root{--bg:#07062b;--cd:rgba(22,20,100,.55);--tx:#fff;--mu:#b9b6f2;--a1:#a78bfa;--a2:#38d9f5;--ok:#4ade80;--er:#ff8a8a;--ln:rgba(140,130,255,.45);--ch:rgba(40,36,150,.55);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#07062b 0%,#15125f 40%,#2a28c8 80%,#1fa8ff 100%) fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:480px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:.5px}.logo i{font-style:normal;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));color:#0b0a3a;display:flex;align-items:center;justify-content:center;font-size:13px}
+h1{font-size:25px;line-height:1.15;margin:.3em 0}h2{font-size:19px;margin:.3em 0}
+.mu{color:var(--mu);font-size:14px}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 0 18px rgba(110,90,255,.25)}
+label{font-size:14px;color:var(--mu)}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+textarea{min-height:110px;resize:vertical}
+.b{display:block;width:100%;padding:15px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--a1),var(--a2));color:#0b0a3a;font:700 16px system-ui,sans-serif;cursor:pointer;margin-top:8px;box-shadow:0 6px 20px rgba(56,217,245,.35)}
+.b.g{background:var(--ch);color:var(--tx);box-shadow:none}
+.b.d{background:transparent;color:var(--er);border:1px solid var(--er);box-shadow:none}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}.chips.l{grid-template-columns:1fr}
+.c{padding:12px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--ch);color:var(--tx);font:inherit;min-height:48px;cursor:pointer;text-align:left}
+.c.on{background:rgba(90,80,255,.55);border-color:var(--a2);box-shadow:0 0 14px rgba(56,217,245,.55);font-weight:700}.c.on::after{content:" ✓";color:var(--a2)}
+.er{color:var(--er);font-size:14px;min-height:1.2em}
+.pg{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-weight:700}.pg div{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.pg div i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.tt{display:flex;gap:12px}
+.po{flex:0 0 84px;width:84px;height:124px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:26px;object-fit:cover}
+.tg{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;margin:3px 4px 0 0;background:var(--ch);color:var(--mu)}
+.tg.ok{background:var(--ok);color:#06240f}
+.dim .tt{opacity:.6}.ok{color:var(--ok);font-size:14px}
+.ov{font-size:13px;color:var(--mu);max-height:3.9em;overflow:hidden}
+</style></head>
+<body><div class="w" id="app"></div>
+<script>
+// ===== CHAVE DO TMDB =====
+// Cole a sua chave entre as aspas abaixo (a chave da API v3, de 32 caracteres).
+const KEY_EMBUTIDA='8a146379f0182fa1c0d735845a0a9254';
+
+const GEN=['Ação','Comédia','Terror','Drama','Animação','Anime','Ficção','Romance','Suspense'],
+VIB=['Relaxar','Rir','Adrenalina','Emocionar','Pensar','Surpreender'],
+STR=['Netflix','Prime Video','Disney+','Max','YouTube','Crunchyroll','Apple TV+'],TP={f:'Filme',s:'Série',a:'Anime'};
+// [título, tipo, ano, min, gêneros, humores, palavras-chave, streamings (EXEMPLO)]
+const CAT=[
+['Os Sete Samurais','f',1954,207,'Ação,Drama','Pensar,Emocionar','samurai samurais japao classico aldeia','Prime Video'],
+['Kill Bill: Volume 1','f',2003,111,'Ação','Adrenalina','katana espada vinganca samurai','Prime Video,Max'],
+['John Wick','f',2014,101,'Ação,Suspense','Adrenalina','assassino vinganca cachorro','Prime Video,Netflix'],
+['Mad Max: Estrada da Fúria','f',2015,120,'Ação,Ficção','Adrenalina','deserto perseguicao carros','Max'],
+['Matrix','f',1999,136,'Ficção,Ação','Pensar,Adrenalina','realidade simulacao hacker','Max'],
+['Gladiador','f',2000,155,'Ação,Drama','Adrenalina,Emocionar','roma arena vinganca','Prime Video'],
+['Tropa de Elite','f',2007,115,'Ação,Drama','Adrenalina,Pensar','policia brasileiro rio bope','Netflix,Prime Video'],
+['Duna','f',2021,155,'Ficção,Ação','Pensar,Adrenalina','deserto planeta imperio','Max'],
+['Homem-Aranha no Aranhaverso','f',2018,117,'Animação,Ação','Adrenalina,Emocionar,Rir','heroi multiverso adolescente','Netflix'],
+['Se Beber, Não Case!','f',2009,100,'Comédia','Rir','amigos festa las vegas','Max,Netflix'],
+['Superbad','f',2007,113,'Comédia','Rir','adolescentes festa amigos','Netflix'],
+['Shrek','f',2001,90,'Animação,Comédia','Rir,Relaxar','ogro fantasia familia','Netflix,Prime Video'],
+['O Auto da Compadecida','f',2000,104,'Comédia','Rir,Relaxar','nordeste brasileiro sertao','Netflix,Prime Video'],
+['Cidade de Deus','f',2002,130,'Drama,Suspense','Pensar,Surpreender','favela brasileiro rio','Netflix,Prime Video'],
+['O Poderoso Chefão','f',1972,175,'Drama,Suspense','Pensar','mafia familia classico','Prime Video'],
+['Clube da Luta','f',1999,139,'Drama,Suspense','Surpreender,Pensar','reviravolta insonia','Max,Prime Video'],
+['Divertida Mente','f',2015,95,'Animação,Comédia','Emocionar,Rir,Relaxar','emocoes infancia familia','Disney+'],
+['Interestelar','f',2014,169,'Ficção,Drama','Pensar,Emocionar','espaco tempo buraco negro','Prime Video,Netflix'],
+['A Origem','f',2010,148,'Ficção,Suspense','Pensar,Surpreender','sonhos mente heist','Max,Netflix'],
+['O Iluminado','f',1980,146,'Terror','Surpreender','hotel isolado loucura','Max'],
+['Corra!','f',2017,104,'Terror,Suspense','Surpreender','racismo suspense casa','Prime Video'],
+['Hereditário','f',2018,127,'Terror,Drama','Surpreender','familia luto sobrenatural','Prime Video'],
+['Pânico','f',1996,111,'Terror,Suspense','Adrenalina,Surpreender','assassino mascara adolescentes','Prime Video,Netflix'],
+['Um Lugar Silencioso','f',2018,90,'Terror,Suspense','Adrenalina,Surpreender','silencio monstros familia','Prime Video'],
+['Questão de Tempo','f',2013,123,'Romance,Comédia','Emocionar,Relaxar,Rir','viagem tempo familia amor','Netflix,Prime Video'],
+['Orgulho e Preconceito','f',2005,129,'Romance,Drama','Emocionar,Relaxar','epoca inglaterra amor','Netflix,Prime Video'],
+['Parasita','f',2019,132,'Suspense,Drama','Surpreender,Pensar','coreano classes familia','Max,Prime Video'],
+['Stranger Things','s',2016,50,'Ficção,Terror','Adrenalina,Surpreender','anos 80 criancas misterio sobrenatural','Netflix'],
+['Breaking Bad','s',2008,47,'Drama,Suspense','Pensar,Adrenalina','quimica drogas professor','Netflix'],
+['Game of Thrones','s',2011,57,'Drama,Ação','Adrenalina,Surpreender','dragoes reinos fantasia guerra','Max'],
+['The Last of Us','s',2023,55,'Drama,Terror,Ficção','Emocionar,Adrenalina','zumbis apocalipse sobrevivencia','Max'],
+['Friends','s',1994,22,'Comédia,Romance','Rir,Relaxar','amigos leve sitcom nova york','Max,Netflix'],
+['The Office (EUA)','s',2005,22,'Comédia','Rir,Relaxar','escritorio leve trabalho','Prime Video'],
+['Brooklyn Nine-Nine','s',2013,22,'Comédia','Rir,Relaxar','policia delegacia leve','Netflix,Prime Video'],
+['Black Mirror','s',2011,60,'Ficção,Suspense','Pensar,Surpreender','tecnologia futuro distopia','Netflix'],
+['Dark','s',2017,55,'Ficção,Suspense','Pensar,Surpreender','viagem tempo alemanha misterio','Netflix'],
+['Sherlock','s',2010,90,'Suspense,Drama','Pensar,Surpreender','detetive misterio londres','Netflix'],
+['A Viagem de Chihiro','a',2001,125,'Anime,Animação','Emocionar,Relaxar','ghibli espirito magia fantasia','Max,Netflix'],
+['Meu Amigo Totoro','a',1988,86,'Anime,Animação','Relaxar','ghibli floresta infancia leve','Netflix,Max'],
+['Your Name','a',2016,106,'Anime,Romance','Emocionar','romance troca corpos','Crunchyroll,Prime Video'],
+['Death Note','a',2006,23,'Anime,Suspense','Pensar,Surpreender','caderno morte genio','Netflix'],
+['Attack on Titan','a',2013,24,'Anime,Ação','Adrenalina,Surpreender','titas guerra muralhas','Crunchyroll,Prime Video'],
+['Fullmetal Alchemist: Brotherhood','a',2009,24,'Anime,Ação','Adrenalina,Emocionar','alquimia irmaos aventura','Crunchyroll,Netflix'],
+['Demon Slayer','a',2019,24,'Anime,Ação','Adrenalina,Emocionar','espadachim demonios katana','Crunchyroll,Netflix'],
+['Samurai Champloo','a',2004,23,'Anime,Ação','Adrenalina,Relaxar','samurai samurais espada hip hop japao','Crunchyroll,Netflix'],
+['Cowboy Bebop','a',1998,24,'Anime,Ficção','Relaxar,Adrenalina','cacadores recompensa espaco jazz','Netflix,Crunchyroll'],
+['One Punch Man','a',2015,24,'Anime,Comédia','Rir,Adrenalina','heroi super forte parodia','Crunchyroll,Netflix'],
+['Naruto','a',2002,23,'Anime,Ação','Adrenalina,Emocionar','ninja aventura amizade','Crunchyroll,Netflix'],
+['Jujutsu Kaisen','a',2020,24,'Anime,Ação,Terror','Adrenalina,Surpreender','maldicoes feiticeiros escola','Crunchyroll'],
+['Vinland Saga','a',2019,24,'Anime,Ação,Drama','Adrenalina,Pensar,Emocionar','vikings guerra vinganca','Prime Video,Crunchyroll'],
+['Violet Evergarden','a',2018,24,'Anime,Drama,Romance','Emocionar','cartas guerra superacao','Netflix'],
+['Spy x Family','a',2022,24,'Anime,Comédia,Ação','Rir,Relaxar','espionagem familia leve','Crunchyroll,Prime Video'],
+['Haikyu!!','a',2014,24,'Anime,Drama,Comédia','Emocionar,Adrenalina','volei esporte equipe','Crunchyroll,Netflix'],
+['Mushishi','a',2005,25,'Anime,Ficção','Relaxar,Pensar','natureza mistico calmo episodico','Crunchyroll']];
+
+// humor -> gênero equivalente (usado quando o usuário pede só humor)
+const VG={Rir:'Comédia',Adrenalina:'Ação',Emocionar:'Drama',Relaxar:'Comédia',Pensar:'Ficção',Surpreender:'Suspense'};
+// ids de gênero do TMDB, por tipo
+const GID={movie:{'Ação':28,'Comédia':35,'Terror':27,'Drama':18,'Animação':16,'Ficção':878,'Romance':10749,'Suspense':53},
+tv:{'Ação':10759,'Comédia':35,'Terror':9648,'Drama':18,'Animação':16,'Ficção':10765,'Romance':18,'Suspense':9648}};
+
+const S={v:'signup',g:new Set(),vb:new Set(),st:new Set(),tm:null,tmSet:false,tx:'',em:'',cp:'',pay:'Cartão',res:[],seen:new Set(),like:{},user:null,ia:false,cf:false,crit:null,mode:'ex',note:'',pool:[]};
+const n=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const STOP=new Set('quero filme filmes serie series anime animes algo para que com uma uns umas dos das por como mais muito sobre estou fazer curto leve'.split(' '));
+const KEY=()=>{if(KEY_EMBUTIDA.length>20&&!KEY_EMBUTIDA.startsWith('COLE'))return KEY_EMBUTIDA;try{return localStorage.getItem('ctckey')||''}catch(e){return ''}};
+const ld=()=>{try{return JSON.parse(localStorage.getItem('ctc'))||null}catch(e){return null}};
+const sv=()=>{try{localStorage.setItem('ctc',JSON.stringify({start:S.user,pay:S.pay,st:[...S.st],like:S.like}))}catch(e){}};
+const cpfOk=c=>{c=c.replace(/\D/g,'');if(c.length!=11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let s=0;for(let i=0;i<t;i++)s+=c[i]*(t+1-i);if((s*10%11)%10!=c[t])return false}return true};
+
+// interpreta o pedido em regras simples (usada quando a IA não está disponível)
+function local(t){
+ const x=n(t),c={tipo:null,gen:[],vib:[],max:null,kw:[],en:[]};
+ if(/anime/.test(x))c.tipo='a';else if(/serie/.test(x))c.tipo='s';else if(/filme/.test(x))c.tipo='f';
+ GEN.forEach(g=>{if(x.includes(n(g)))c.gen.push(g)});
+ if(/medo|assust/.test(x)&&!c.gen.includes('Terror'))c.gen.push('Terror');
+ [[/relax|leve|tranquil/,'Relaxar'],[/\brir\b|engracad|divert/,'Rir'],[/adrenalina|agitad/,'Adrenalina'],[/chorar|emocion|triste/,'Emocionar'],[/pensar|complex/,'Pensar'],[/surpre|reviravolta/,'Surpreender']].forEach(([r,v])=>{if(r.test(x))c.vib.push(v)});
+ if(/curto|rapid/.test(x))c.max=100;
+ c.kw=x.split(/[^a-z0-9]+/).filter(w=>w.length>3&&!STOP.has(w)&&!GEN.some(g=>n(g)===w));
+ return c}
+
+// usa a IA do Claude só quando o app roda dentro do claude.ai; senão, regras simples
+async function interpret(text){
+ try{const sm=await(window.claude&&claude.use('sample'));if(!sm)throw 0;
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
+  const r=await sm.json('Interprete o pedido de recomendação e responda SOMENTE com JSON no formato {"tipo":"f"|"s"|"a"|null,"generos":[],"vibes":[],"maxMin":número|null,"palavras":[],"en":[]}. "f"=filme, "s"=série, "a"=anime. generos só pode usar: '+GEN.join(', ')+'. vibes só pode usar: '+VIB.join(', ')+'. palavras: até 5 palavras-chave do assunto, minúsculas e sem acentos. en: as mesmas palavras-chave em inglês. Pedido: '+text,{signal:ac.signal,cache:false,modelTier:'quick'});
+  clearTimeout(to);S.ia=true;
+  return{tipo:['f','s','a'].includes(r.tipo)?r.tipo:null,gen:(r.generos||[]).filter(g=>GEN.includes(g)),vib:(r.vibes||[]).filter(v=>VIB.includes(v)),max:+r.maxMin||null,kw:(r.palavras||[]).map(w=>n(String(w))).filter(w=>w.length>2),en:(r.en||[]).map(w=>String(w).toLowerCase()).filter(w=>w.length>2)}
+ }catch(e){S.ia=false;return local(text)}}
+
+const dur=t=>t[1]==='s'||(t[1]==='a'&&t[3]<80)?t[3]+' min por episódio':Math.floor(t[3]/60)+'h'+String(t[3]%60).padStart(2,'0');
+
+// ===== regra central: um título só entra se combinar com o gênero pedido =====
+// Se o usuário pediu gênero, o título TEM que ter pelo menos um desses gêneros.
+// Se pediu só humor, o título TEM que ter o gênero equivalente ao humor.
+// Se não pediu nem gênero nem humor, o título TEM que bater com alguma palavra do pedido.
+function wanted(c){
+ const gen=[...new Set([...c.gen,...S.g])].filter(g=>g!=='Anime');
+ const vibGen=[...new Set([...c.vib,...S.vb])].map(v=>VG[v]).filter(Boolean);
+ return{gen,vibGen,need:gen.length?gen:vibGen}
+}
+
+// catálogo de exemplo (sem fotos)
+function pick(c,k){
+ const w=wanted(c),mx=Math.min(c.max||999,S.tm||999);
+ const L=CAT.filter(t=>!S.seen.has(t[0])&&S.like[t[0]]!==-1).map(t=>{
+  const hay=n(t[0]+' '+t[6]),gn=t[4].split(','),vb=t[5].split(',');
+  const tp=!c.tipo||t[1]===c.tipo;
+  const gmatch=w.gen.filter(g=>gn.includes(g));
+  const vmatch=[...new Set([...c.vib,...S.vb])].filter(v=>vb.includes(v));
+  const km=c.kw.filter(x=>hay.includes(x));
+  const core=w.gen.length?gmatch.length>0:(w.vibGen.length?gn.some(g=>w.vibGen.includes(g)):km.length>0);
+  const tmx=mx>=999||t[3]<=mx;
+  let s=0;const why=[];
+  if(c.tipo&&tp)s+=3;
+  gmatch.forEach(g=>{s+=2;why.push(g.toLowerCase())});
+  vmatch.forEach(v=>{s+=2;why.push('humor: '+v.toLowerCase())});
+  km.forEach(x=>{s+=3;why.push('“'+x+'”')});
+  if(mx<999&&tmx){s+=1;why.push('cabe no seu tempo')}
+  const has=t[7].split(',').some(x=>S.st.has(x));if(has)s+=2;
+  return{t,s,has,tp,core,tmx,why:[...new Set(why)]}
+ }).filter(r=>r.core&&r.tp);
+ L.sort((a,b)=>(b.tmx-a.tmx)||(b.s-a.s)||(b.t[2]-a.t[2]));
+ return L.slice(0,k).map(r=>({title:r.t[0],kind:TP[r.t[1]],year:r.t[2],dur:dur(r.t),poster:null,prov:r.t[7].split(','),has:r.has,why:r.why,lv:r.tmx?0:1}))
+}
+
+// ===== catálogo real (TMDB) =====
+async function api(p,q){const k=KEY(),u=new URL('https://api.themoviedb.org/3'+p),o={};u.searchParams.set('language','pt-BR');
+ Object.entries(q||{}).forEach(([a,b])=>u.searchParams.set(a,b));
+ if(k.length>40)o.headers={Authorization:'Bearer '+k};else u.searchParams.set('api_key',k);
+ const r=await fetch(u,o);if(!r.ok)throw new Error('tmdb '+r.status);return r.json()}
+const PN={'Netflix':'netflix','Prime Video':'prime','Max':'max','Disney+':'disney','Crunchyroll':'crunchyroll','YouTube':'youtube','Apple TV+':'apple'};
+
+async function livePool(c){
+ const pv=(await api('/watch/providers/movie',{watch_region:'BR'})).results||[];
+ const ids=pv.filter(r=>[...S.st].some(s=>r.provider_name.toLowerCase().includes(PN[s]))).map(r=>r.provider_id);
+ const anime=c.tipo==='a'||S.g.has('Anime')||c.gen.includes('Anime');
+ const w=wanted(c);
+ const types=c.tipo==='f'?['movie']:(c.tipo==='s'?['tv']:['movie','tv']);
+ const mx=Math.min(c.max||999,S.tm||999),pool=new Map();
+ const words=[...new Set([...c.en,...c.kw].map(x=>n(x)).filter(x=>x.length>2))];
+ for(const ty of types){
+  const gm=GID[ty==='movie'?'movie':'tv'];
+  const gi=[...new Set(w.need.map(g=>gm[g]).filter(Boolean))];
+  // se for anime sem gênero escolhido, usa animação
+  if(anime&&!gi.length)gi.push(gm['Animação']);
+  for(const withP of [true,false]){
+   if(withP&&!ids.length)continue;
+   for(const page of [1,2]){
+    const q={sort_by:'popularity.desc','vote_count.gte':100,include_adult:false,watch_region:'BR',page};
+    if(gi.length)q.with_genres=gi.join('|');
+    if(anime)q.with_original_language='ja';
+    if(mx<999&&ty==='movie')q['with_runtime.lte']=mx;
+    if(withP){q.with_watch_providers=ids.join('|');q.with_watch_monetization_types='flatrate'}
+    let r;try{r=await api('/discover/'+ty,q)}catch(e){continue}
+    (r.results||[]).forEach(x=>{
+     const key=ty+x.id;if(pool.has(key))return;
+     const ids2=x.genre_ids||[];
+     // filtro rígido: precisa ter algum gênero pedido
+     if(gi.length&&!ids2.some(id=>gi.includes(id)))return;
+     if(anime&&x.original_language!=='ja')return;
+     const hay=n((x.title||x.name)+' '+(x.overview||''));
+     const kwHits=words.filter(wd=>hay.includes(wd));
+     // sem gênero e sem anime: precisa bater com alguma palavra do pedido
+     if(!gi.length&&!kwHits.length)return;
+     const why=[];let s=withP?2:0;
+     kwHits.forEach(wd=>{s+=2;why.push('“'+wd+'”')});
+     w.need.forEach(g=>{if(ids2.includes(gm[g])){s+=2;why.push(g.toLowerCase())}});
+     pool.set(key,{id:x.id,ty,title:x.title||x.name,kind:anime?'Anime':ty==='tv'?'Série':'Filme',year:(x.release_date||x.first_air_date||'').slice(0,4),ov:x.overview||'',poster:x.poster_path?'https://image.tmdb.org/t/p/w342'+x.poster_path:null,why:[...new Set(why)],s:s+(x.vote_average||0)/10,rating:x.vote_average||0,lv:0})
+    })
+   }
+  }
+ }
+ const out=[...pool.values()].filter(x=>S.like[x.title]!==-1).sort((a,b)=>b.s-a.s);
+ if(!out.length)throw new Error('vazio');return out}
+
+async function enrich(x){
+ try{
+  const [pr,rv]=await Promise.all([api('/'+x.ty+'/'+x.id+'/watch/providers'),api('/'+x.ty+'/'+x.id+'/reviews').catch(()=>({results:[]}))]);
+  const b=((pr.results||{}).BR||{}).flatrate||[];const prov=b.map(p=>p.provider_name);
+  const reviews=(rv.results||[]).slice(0,2).map(v=>({autor:v.author_details?.username||v.author,nota:v.author_details?.rating,trecho:(v.content||'').replace(/\s+/g,' ').slice(0,220)}));
+  return{...x,prov,reviews,has:prov.some(p=>[...S.st].some(s=>p.toLowerCase().includes(PN[s])))}
+ }catch(e){return{...x,prov:[],reviews:[],has:false}}}
+
+async function take(){
+ if(S.mode==='live'){let c=S.pool.filter(x=>!S.seen.has(x.title));if(c.length<3){S.seen=new Set();c=S.pool}return Promise.all(c.slice(0,3).map(enrich))}
+ let r=pick(S.crit,3);if(r.length<3){S.seen=new Set();r=pick(S.crit,3)}return r}
+
+const ini=s=>s.split(/\s+/).filter(w=>/^[A-Za-zÀ-ú]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const IC={Ação:'💥',Comédia:'😄',Terror:'👻',Drama:'🎭',Animação:'🎨',Anime:'🐱',Ficção:'🚀',Romance:'💜',Suspense:'👁️',Relaxar:'😌',Rir:'😂',Adrenalina:'⚡',Emocionar:'🥹',Pensar:'🧠',Surpreender:'🤯',Netflix:'🔴','Prime Video':'🔵',Max:'🟣','Disney+':'🏰',Crunchyroll:'🟠',YouTube:'▶️','Apple TV+':'🍎'},LB={Ficção:'Ficção Científica'};
+const chip=(k,v,on)=>`<button class="c${on?' on':''}" data-a="tg" data-k="${k}" data-v="${v}">${IC[v]||''} ${LB[v]||v}</button>`;
+const pg=i=>`<div class="pg"><span>${i+1}/3</span><div><i style="width:${(i+1)*33.4}%"></i></div></div>`;
+const hdr=()=>`<div class="top"><span class="logo"><i>▶</i>CTC PLUS</span>${S.user?'<button class="c" data-a="acc">Conta</button>':''}</div>`;
+const foot=()=>S.mode==='live'?'<p class="mu">Dados e imagens: TMDB. Disponibilidade no Brasil: JustWatch, via TMDB.</p>':'<p class="mu">Catálogo de exemplo (sem fotos): a disponibilidade em cada streaming é ilustrativa.</p>';
+const posterBox=r=>r.poster?`<img class="po" src="${r.poster}" alt="Pôster de ${r.title.replace(/"/g,'')}" loading="lazy">`:`<div class="po" style="background:linear-gradient(135deg,hsl(${(r.title.charCodeAt(0)*7+r.year)%360} 70% 48%),hsl(${((r.title.charCodeAt(0)*7+r.year)+50)%360} 70% 30%))">${ini(r.title)}</div>`;
+const reviewsBox=r=>{
+ if(!r.reviews)return'';
+ if(!r.reviews.length)return'<div class="mu" style="margin-top:8px">Ainda sem avaliações de usuários.</div>';
+ return'<div style="margin-top:8px"><span class="mu">Avaliações de usuários:</span>'+r.reviews.map(v=>`<div class="ov" style="max-height:none;margin-top:6px"><b>${v.autor||'Usuário'}</b>${v.nota!=null?' · nota '+v.nota+'/10':''}<br>${v.trecho}${v.trecho.length>=220?'…':''}</div>`).join('')+`<a class="mu" href="https://www.themoviedb.org/${r.ty==='tv'?'tv':'movie'}/${r.id}" target="_blank" rel="noopener">Ver todas no TMDB</a></div>`};
+
+const V={
+signup:()=>`<h1>Encontre o que assistir sem procurar em vários lugares</h1><p class="mu">Responda a 3 perguntas e receba 3 recomendações.</p>
+<div class="cd"><label>E-mail</label><input id="em" type="email" autocomplete="email" value="${S.em}"><label>CPF</label><input id="cp" inputmode="numeric" placeholder="000.000.000-00" value="${S.cp}">
+<label>Forma de pagamento</label><div class="chips" id="pay">${['Cartão','Pix'].map(p=>`<button class="c${S.pay===p?' on':''}" data-a="pay" data-v="${p}">${p}</button>`).join('')}</div>
+<div class="er" id="er"></div><button class="b" data-a="start">Começar 13 dias grátis</button>
+<p class="mu">Primeira cobrança só no 14º dia: R$ 9,90 por mês. Cancele quando quiser.</p></div>
+<p class="mu">Demonstração: nenhum dado é enviado e nenhuma cobrança é feita.</p>`,
+q1:()=>`${pg(0)}<h1>Qual gênero você quer assistir?</h1><p class="mu">Escolha um ou mais. É opcional.</p><div class="chips">${GEN.map(g=>chip('g',g,S.g.has(g))).join('')}</div>
+<h2>Como está o seu humor hoje?</h2><p class="mu">Escolha um ou mais. É opcional.</p><div class="chips">${VIB.map(g=>chip('vb',g,S.vb.has(g))).join('')}</div><button class="b" data-a="go" data-to="q2">Próximo</button><button class="b g" data-a="skip1">Pular</button>`,
+q2:()=>`${pg(1)}<h1>Quais streamings você assina?</h1><p class="mu">Selecione os que você tem acesso. Escolha pelo menos 1; vamos lembrar da próxima vez.</p><div class="chips l">${STR.map(g=>chip('st',g,S.st.has(g))).join('')}</div>
+<div class="er" id="er"></div><div class="row"><button class="b g" data-a="go" data-to="q1">Voltar</button><button class="b" data-a="q2n">Próximo</button></div>`,
+q3:()=>`${pg(2)}<h1>Diga o que você procura</h1><p class="mu">Descreva com as suas próprias palavras, usando pelo menos 3 palavras.</p><textarea id="tx" maxlength="500" placeholder="Ex.: um filme de ação com samurais, curto e leve">${S.tx}</textarea><div class="mu" id="ct">${S.tx.length}/500</div>
+<h2>Quanto tempo você tem?</h2><p class="mu">Escolha uma opção. É opcional.</p><div class="chips">${[['Até 1h',60],['1h30',90],['2h ou mais',0]].map(([l,v])=>`<button class="c${S.tmSet&&S.tm===(v||null)?' on':''}" data-a="tm" data-v="${v}">${l}</button>`).join('')}</div>
+<div class="er" id="er"></div><div class="row"><button class="b g" data-a="go" data-to="q2">Voltar</button><button class="b" data-a="res">Ver minhas 3 recomendações</button></div>`,
+load:()=>`<h2>Procurando as 3 melhores opções…</h2><p class="mu">Entendendo o seu pedido e conferindo onde assistir.</p>`,
+res:()=>{
+ const lv=Math.max(0,...S.res.map(r=>r.lv||0));
+ const lista=S.res.length?S.res.map(r=>{
+  const lk=S.like[r.title],t=encodeURIComponent(r.title);
+  return`<div class="cd${r.has?'':' dim'}"><div class="tt">${posterBox(r)}<div><b>${r.title}</b><div class="mu">${r.kind} · ${r.year}${r.dur?' · '+r.dur:''}${r.rating?' · nota TMDB '+r.rating.toFixed(1):''}</div>
+<div class="ok">${r.why.length?'Combina com: '+r.why.join(', '):'Boa opção para o seu momento'}</div>${r.ov?`<div class="ov">${r.ov}</div>`:''}</div></div>
+<div style="margin-top:8px"><span class="mu">Onde assistir:</span> ${r.prov&&r.prov.length?r.prov.map(x=>{const o=[...S.st].some(s=>x.toLowerCase().includes(PN[s]));return`<span class="tg${o?' ok':''}">${x}${o?' (você assina)':''}</span>`}).join(''):'<span class="tg">sem streaming por assinatura no Brasil</span>'}</div>
+${r.has?'':'<div class="er">Não está nos seus streamings.</div>'}${reviewsBox(r)}
+<div class="chips"><button class="c${lk===1?' on':''}" data-a="lk" data-t="${t}" data-v="1">Gostei</button><button class="c" data-a="lk" data-t="${t}" data-v="-1">Não gostei</button></div></div>`}).join(''):'<div class="er">Não encontrei títulos para esse pedido. Tente outro gênero ou humor.</div>';
+ return`<h1>Suas 3 recomendações</h1><p class="mu">${S.ia?'Pedido interpretado por IA.':'Pedido interpretado por regras simples.'} ${S.mode==='live'?'Catálogo real (TMDB).':'Catálogo de exemplo.'}</p>
+${S.note?`<div class="er">${S.note}</div>`:''}${lv>=1&&S.res.length?'<div class="mu">Nenhum título cabe exatamente no tempo pedido. Mostrando os que combinam com o gênero.</div>':''}
+${lista}
+${S.res.length?'<button class="b" data-a="more">Outra sugestão</button>':''}<button class="b g" data-a="go" data-to="q1">Refazer o pedido</button>${foot()}`},
+acc:()=>{const d=Math.floor((Date.now()-S.user)/864e5),left=Math.max(0,13-d),f=new Date(S.user+13*864e5).toLocaleDateString('pt-BR');
+return`<h2>Minha assinatura</h2><div class="cd"><div class="mu">${left>0?'Teste grátis':'Assinatura'}</div><h1>${left>0?'Faltam '+left+(left===1?' dia':' dias'):'Ativa'}</h1>
+<p>${left>0?'Primeira cobrança em '+f+': R$ 9,90.':'Renovação mensal de R$ 9,90.'}</p><p class="mu">Pagamento: ${S.pay} (simulado).</p></div>
+<div class="cd"><b>Catálogo real (opcional)</b><p class="mu">Cole sua chave gratuita do TMDB para usar títulos reais, pôsteres e avaliações.</p><input id="kk" placeholder="Chave da API do TMDB" value="${KEY()}"><button class="b g" data-a="key">Salvar chave</button><div class="er" id="er"></div></div>
+<button class="b" data-a="go" data-to="q1">Voltar ao app</button>
+<button class="b d" data-a="cancel">${S.cf?'Confirmar cancelamento':'Cancelar assinatura'}</button><p class="mu">Sem multa. Você pode voltar quando quiser.</p>`}
+};
+function render(){document.getElementById('app').innerHTML=hdr()+V[S.v]();scrollTo(0,0)}
+const err=m=>{const e=document.getElementById('er');if(e)e.textContent=m};
+
+async function run(){
+ S.v='load';render();
+ S.crit=await interpret(S.tx);S.mode='ex';S.note='';
+ if(KEY()){try{S.pool=await livePool(S.crit);S.mode='live'}catch(e){S.note='Não consegui conectar ao TMDB (sem rede, chave inválida ou bloqueio do navegador). Usando o catálogo de exemplo.'}}
+ S.seen=new Set();S.res=await take();S.res.forEach(r=>S.seen.add(r.title));S.v='res';render()}
+
+const A={
+pay(a){S.pay=a.dataset.v;document.querySelectorAll('#pay .c').forEach(b=>b.classList.toggle('on',b===a))},
+start(){S.em=document.getElementById('em').value.trim();S.cp=document.getElementById('cp').value;
+ if(!/^\S+@\S+\.\S+$/.test(S.em))return err('Digite um e-mail válido.');
+ if(!cpfOk(S.cp))return err('CPF inválido. Confira os 11 números.');
+ S.user=Date.now();sv();S.v='q1';render()},
+tg(a){const s={g:S.g,vb:S.vb,st:S.st}[a.dataset.k],v=a.dataset.v;s.has(v)?s.delete(v):s.add(v);a.classList.toggle('on',s.has(v))},
+go(a){S.cf=false;S.v=a.dataset.to;render()},
+skip1(){S.g.clear();S.vb.clear();S.v='q2';render()},
+q2n(){if(!S.st.size)return err('Escolha pelo menos 1 streaming.');sv();S.v='q3';render()},
+tm(a){const v=+a.dataset.v||null;S.tmSet=true;S.tm=v;document.querySelectorAll('.c[data-a=tm]').forEach(b=>b.classList.toggle('on',b===a))},
+res(){S.tx=document.getElementById('tx').value.trim();
+ const w=S.tx.split(/\s+/).filter(x=>/[a-zà-ú]{2,}/i.test(x));
+ if(w.length<3)return err('Descreva com pelo menos 3 palavras, por exemplo: “filme de ação com samurais”.');run()},
+async more(){S.res=await take();S.res.forEach(r=>S.seen.add(r.title));render()},
+lk(a){const t=decodeURIComponent(a.dataset.t),v=+a.dataset.v;S.like[t]=S.like[t]===v?0:v;sv();render()},
+acc(){S.v='acc';render()},
+key(){try{localStorage.setItem('ctckey',document.getElementById('kk').value.trim());err('Chave salva neste navegador.')}catch(e){err('Não foi possível salvar a chave aqui.')}},
+cancel(){if(!S.cf){S.cf=true;return render()}try{localStorage.removeItem('ctc')}catch(e){}Object.assign(S,{user:null,st:new Set(),like:{},cf:false,v:'signup'});render()}
+};
+document.getElementById('app').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a)});
+document.getElementById('app').addEventListener('input',e=>{if(e.target.id==='tx'){S.tx=e.target.value;document.getElementById('ct').textContent=S.tx.length+'/500'}});
+const o=ld();if(o&&o.start){S.user=o.start;S.pay=o.pay||'Cartão';S.st=new Set(o.st||[]);S.like=o.like||{};S.v='q1'}
+render();
+</script></body></html>
